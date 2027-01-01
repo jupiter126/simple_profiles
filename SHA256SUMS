@@ -1,0 +1,4 @@
+33e887305f934f4a6ddfbbc29cd25fd5755bb0b91b4d2f9f4d4f9cba1f9a0b19  profiles/alpine-profile.sh
+1a068818341e2f067852b2863eb3c32ceb3a9c0f9a0c850ff6df70e24d9e33bc  profiles/freebsd-bashrc.sh
+e67a8c3e971e4981cba28a7f70b96487d05796b423efd39e23d4150b3dbda000  profiles/fw-bashrc.sh
+9ec630a1aef8b91c2412d1fde6e7d43b12ff423b087b669a00c822d1e29e7b15  profiles/fw-root-profile.sh
