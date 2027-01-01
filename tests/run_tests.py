@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Tests for the five shell profiles. Needs python3, bash, dash or sh, git.
+"""Tests for the six shell profiles. Needs python3, bash, dash or sh, git.
 Run: python3 tests/run_tests.py    (works in a temp folder, changes nothing else)
 Faster: start one run per group at the same time, with the group as argument:
-"fw-bashrc", "fw-root (ksh)", "alpine (bash)", "alpine (ash)", "linux-bashrc", "freebsd-bashrc".
-Together they cover all.
+"fw-bashrc", "fw-root (ksh)", "alpine (bash)", "alpine (ash)", "linux-bashrc", "freebsd-bashrc",
+"freebsd-desktop-bashrc". Together they cover all.
 
 Real bash sessions run in a pseudo-terminal, and real busybox ash sessions on
 Alpine. OpenBSD ksh is tested with its portable version "oksh", if that is in PATH.
@@ -13,8 +13,8 @@ import os, pty, re, select, shutil, signal, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROF = {n: os.path.join(ROOT, "profiles", n)
         for n in ("fw-bashrc.sh", "fw-root-profile.sh",
-                  "alpine-profile.sh", "freebsd-bashrc.sh", "linux-bashrc.sh")}
-FW, FWROOT, ALPINE, FREEBSD, LINUX = PROF.values()
+                  "alpine-profile.sh", "freebsd-bashrc.sh", "freebsd-desktop-bashrc.sh", "linux-bashrc.sh")}
+FW, FWROOT, ALPINE, FREEBSD, DESKTOP, LINUX = PROF.values()
 TMP = os.path.realpath(tempfile.mkdtemp(prefix="profiles-"))
 BASH = shutil.which("bash")
 # ash only on Alpine: other builds of busybox may lack prompt features
@@ -76,7 +76,7 @@ def mkhead(name, head):
 
 # Every profile and shell that gets the behaviour tests: name, file, options
 RUNS = [("fw-bashrc", FW, {}), ("alpine (bash)", ALPINE, {}),
-        ("freebsd-bashrc", FREEBSD, {}), ("linux-bashrc", LINUX, {})]
+        ("freebsd-bashrc", FREEBSD, {}), ("linux-bashrc", LINUX, {}), ("freebsd-desktop-bashrc", DESKTOP, {})]
 if ASH:
     RUNS.append(("alpine (ash)", ALPINE, {"sh": [ASH, "ash", "-i"]}))
 if KSH:
@@ -93,7 +93,7 @@ try:
         if not shutil.which(shell):
             continue
         for n, p in PROF.items():
-            if n in ("fw-bashrc.sh", "freebsd-bashrc.sh", "linux-bashrc.sh") and shell != "bash":
+            if n in ("fw-bashrc.sh", "freebsd-bashrc.sh", "freebsd-desktop-bashrc.sh", "linux-bashrc.sh") and shell != "bash":
                 continue    # bash only
             cmd = [shell, "sh", "-n", p] if shell == "busybox" else [shell, "-n", p]
             check(f"syntax {shell}: {n}", subprocess.run(cmd).returncode == 0)
@@ -230,7 +230,7 @@ try:
     # Small profiles: an odd PWD must not hang, a linked .git is not followed
     os.makedirs(f"{TMP}/linked"); os.symlink(f"{TMP}/repo/.git", f"{TMP}/linked/.git")
     for n, p, k in RUNS:
-        if p in (ALPINE, FREEBSD, LINUX):
+        if p in (ALPINE, FREEBSD, DESKTOP, LINUX):
             o = session(p, ["PWD=foo", "echo ALIVE$((1+1))"], **k)
             check(f"{n}: PWD without a slash does not hang", b"ALIVE2" in o)
             o = session(p, ["cd linked"], **k)

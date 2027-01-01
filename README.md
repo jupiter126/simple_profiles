@@ -10,7 +10,7 @@ today.
 This project keeps the part worth having, a clear and colourful prompt with the Git
 branch, and leaves out the rest.
 
-- **Small enough to trust.** One commented file per system, under 200 lines each.
+- **Small enough to trust.** One commented file per system, about 200 lines at most.
 - **Static by design.** No installer, no plugins, no updates, no network access.
   Nothing changes unless you change it.
 - **Yours to edit.** Plain shell, with no framework or settings to learn.
@@ -24,6 +24,7 @@ branch, and leaves out the rest.
 | `alpine-profile.sh` | Alpine, bash or busybox ash, users and root | `~/.profile` |
 | `linux-bashrc.sh` | Debian, Gentoo and other Linux, bash, users and root | `~/.bashrc` |
 | `freebsd-bashrc.sh` | FreeBSD, bash, users and root | `~/.bashrc` |
+| `freebsd-desktop-bashrc.sh` | FreeBSD desktop, bash: the same plus ibus input, Chrome without GPU and a longer history | `~/.bashrc` |
 | `fw-bashrc.sh` | OpenBSD firewalls, bash users, no branch display | `~/.bashrc` |
 | `fw-root-profile.sh` | OpenBSD firewalls, root, ksh, no branch display | `/root/.profile` |
 
