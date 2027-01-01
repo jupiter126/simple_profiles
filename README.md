@@ -1,9 +1,21 @@
-# Small, safe shell profiles
+# simple_profiles
 
-Five short profiles for Linux, FreeBSD and OpenBSD with a "powerline" prompt.
-A replacement for Oh My Bash and similar frameworks: no downloads, no plugins, no
-updates, and no external command run by the prompt. Short enough to read before
-you use them, and you should.
+**A good-looking shell prompt in one file you can read in five minutes.**
+
+Shell frameworks such as Oh My Bash are convenient, but they bring a lot of code
+that most people never read, and it runs every time a shell opens, even as root.
+They can also update themselves, so what you trusted yesterday may not be what runs
+today.
+
+This project keeps the part worth having, a clear and colourful prompt with the Git
+branch, and leaves out the rest.
+
+- **Small enough to trust.** One commented file per system, under 200 lines each.
+- **Static by design.** No installer, no plugins, no updates, no network access.
+  Nothing changes unless you change it.
+- **Yours to edit.** Plain shell, with no framework or settings to learn.
+- **Careful with what it shows.** The prompt runs no external commands, never calls
+  `git`, and filters hostile folder, branch and host names.
 
     time > user@host > folder [git icon + branch] > $
 
@@ -39,6 +51,25 @@ into the new one first. Example for `~/.bashrc`, with the new file saved as
 - Root gets its own copy, owned by root, mode 600. Use `su -`, not plain `su`.
 - Coming from Oh My Bash: `cp` and `mv` no longer ask before overwriting. Delete
   `~/.oh-my-bash` by its exact name once a new login works.
+
+## Make it yours
+
+There is no configuration file, because the profile is the configuration:
+
+| To change | Look for |
+|---|---|
+| Aliases | add them below the `Interactive shells only` block (root on OpenBSD: at the end) |
+| Exports that scripts need too | add them above that block |
+| Prompt | `_prompt_head` and `_prompt_end`, or `PS1` in the firewall files |
+| Colours | the list of numbers in `split("20 21 24 ...")` |
+| Editor | the `nano` lines near the top |
+
+Then try the result in a temporary shell before you log out:
+
+    bash --noprofile --rcfile ~/.bashrc
+
+The price of a static file is that fixes do not arrive by themselves. Check back
+here from time to time.
 
 ## Security
 
