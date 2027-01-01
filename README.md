@@ -24,8 +24,10 @@ branch, and leaves out the rest.
 | `alpine-profile.sh` | Alpine, bash or busybox ash, users and root | `~/.profile` |
 | `linux-bashrc.sh` | Debian, Gentoo and other Linux, bash, users and root | `~/.bashrc` |
 | `freebsd-bashrc.sh` | FreeBSD, bash, users and root | `~/.bashrc` |
-| `fw-bashrc.sh` | OpenBSD firewalls, bash users, no Git code | `~/.bashrc` |
-| `fw-root-profile.sh` | OpenBSD firewalls, root, ksh, no Git code | `/root/.profile` |
+| `fw-bashrc.sh` | OpenBSD firewalls, bash users, no branch display | `~/.bashrc` |
+| `fw-root-profile.sh` | OpenBSD firewalls, root, ksh, no branch display | `/root/.profile` |
+
+**No file ever runs `git`**: the branch name is read as plain text.
 
 - The colours come from the hostname and the first IPv4 address, so each machine
   looks different without any settings. Only root gets the dark red.
