@@ -35,6 +35,25 @@ branch, and leaves out the rest.
   typed: type `ssh`, then up. On an empty line they go through everything.
 - Physical consoles get a plain prompt. The arrows need a Powerline or Nerd font.
 
+## Footprint, compared with Oh My Bash
+
+**This is not a full replacement for Oh My Bash, and never will be.** It is the
+minimal expression of the functions that are most useful to me: the prompt, the Git
+branch, the history search and a few completion settings. Oh My Bash has dozens of
+themes, plugins, aliases and completions. If you use those, it is the better choice.
+
+| | Oh My Bash | `alpine-profile.sh` |
+|---|---|---|
+| On disk | 401 files, 5.6 MB | 1 file, 7 KB |
+| All shell code | 31,767 lines | 199 lines |
+| Loaded at each start | about 5,500 lines, 187 KB | 199 lines, 7 KB |
+
+Counted on 2027-01-01 with Oh My Bash `94c2977`, without its Git history. Lines
+include comments and blank lines. "Loaded at each start" is an estimate for its
+default setup, made by reading the files, not by running them: main loader, library,
+theme, plugins, aliases and completions, without the Git completion. Start times
+were not compared.
+
 ## Installing
 
 Keep a second session open. Move your own aliases and exports from your old file
