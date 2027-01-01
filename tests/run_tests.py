@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tests for the four shell profiles. Needs python3, bash, dash or sh, git.
+"""Tests for the five shell profiles. Needs python3, bash, dash or sh, git.
 Run: python3 tests/run_tests.py    (works in a temp folder, changes nothing else)
 Faster: start one run per group at the same time, with the group as argument:
-"fw-bashrc", "fw-root (ksh)", "alpine (bash)", "alpine (ash)", "freebsd-bashrc".
+"fw-bashrc", "fw-root (ksh)", "alpine (bash)", "alpine (ash)", "linux-bashrc", "freebsd-bashrc".
 Together they cover all.
 
 Real bash sessions run in a pseudo-terminal, and real busybox ash sessions on
@@ -13,8 +13,8 @@ import os, pty, re, select, shutil, signal, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROF = {n: os.path.join(ROOT, "profiles", n)
         for n in ("fw-bashrc.sh", "fw-root-profile.sh",
-                  "alpine-profile.sh", "freebsd-bashrc.sh")}
-FW, FWROOT, ALPINE, FREEBSD = PROF.values()
+                  "alpine-profile.sh", "freebsd-bashrc.sh", "linux-bashrc.sh")}
+FW, FWROOT, ALPINE, FREEBSD, LINUX = PROF.values()
 TMP = os.path.realpath(tempfile.mkdtemp(prefix="profiles-"))
 BASH = shutil.which("bash")
 # ash only on Alpine: other builds of busybox may lack prompt features
@@ -76,7 +76,7 @@ def mkhead(name, head):
 
 # Every profile and shell that gets the behaviour tests: name, file, options
 RUNS = [("fw-bashrc", FW, {}), ("alpine (bash)", ALPINE, {}),
-        ("freebsd-bashrc", FREEBSD, {})]
+        ("freebsd-bashrc", FREEBSD, {}), ("linux-bashrc", LINUX, {})]
 if ASH:
     RUNS.append(("alpine (ash)", ALPINE, {"sh": [ASH, "ash", "-i"]}))
 if KSH:
@@ -93,7 +93,7 @@ try:
         if not shutil.which(shell):
             continue
         for n, p in PROF.items():
-            if n in ("fw-bashrc.sh", "freebsd-bashrc.sh") and shell != "bash":
+            if n in ("fw-bashrc.sh", "freebsd-bashrc.sh", "linux-bashrc.sh") and shell != "bash":
                 continue    # bash only
             cmd = [shell, "sh", "-n", p] if shell == "busybox" else [shell, "-n", p]
             check(f"syntax {shell}: {n}", subprocess.run(cmd).returncode == 0)
@@ -106,6 +106,21 @@ try:
             o = session(p, ['cd "$T"', "true"], T=f"{TMP}/{d}", **k)
             check(f"{n}: folder {d!r} is inert", b"\x1b]0;HACK" not in o
                   and b"\x1b[31m" not in o and b"\x9b31m" not in o, o[-200:])
+
+    # The path that is checked must be the path that is shown: reach a hostile
+    # folder through a harmless link, or rename it while the shell is inside
+    bad = "x\x1b[31mX"
+    os.makedirs(f"{TMP}/real/{bad}"); os.symlink(f"real/{bad}", f"{TMP}/link")
+    for n, p, k in RUNS:
+        for what, cmds in (("link", ["cd link", "true"]), ("link, cd -P", ["cd -P link", "true"]),
+                           ("rename", ["cd ren", 'mv "$A" "$B"', "true"])):
+            os.makedirs(f"{TMP}/ren", exist_ok=True)
+            new = f"{TMP}/{bad}"
+            o = session(p, cmds, A=f"{TMP}/ren", B=new, **k)
+            if what == "rename":
+                check(f"{n}: the rename happened", os.path.isdir(new))
+                shutil.rmtree(new, ignore_errors=True)
+            check(f"{n}: hostile folder by {what} is inert", b"\x1b[31m" not in o, o[-200:])
 
     # ... and a hostile hostname
     for n, p, k in RUNS:
@@ -156,6 +171,10 @@ try:
             o = session(p, ["false"], PROMPT_COMMAND="echo HOOK$?")
             check(f"{n}: existing PROMPT_COMMAND is kept", b"HOOK1" in o)
 
+    if any(r[1] == LINUX for r in RUNS):    # some distros make it a list
+        o = session(LINUX, ["PROMPT_COMMAND=('echo ONE$?' 'echo TWO')", f". {LINUX}", "false"])
+        check("linux-bashrc: PROMPT_COMMAND as a list is kept", b"ONE1" in o and b"TWO" in o, o[-200:])
+
     # 6. History is not trimmed to 500 lines
     for n, p, k in RUNS:
         if k:
@@ -184,7 +203,7 @@ try:
     # Small profiles: an odd PWD must not hang, a linked .git is not followed
     os.makedirs(f"{TMP}/linked"); os.symlink(f"{TMP}/repo/.git", f"{TMP}/linked/.git")
     for n, p, k in RUNS:
-        if p in (ALPINE, FREEBSD):
+        if p in (ALPINE, FREEBSD, LINUX):
             o = session(p, ["PWD=foo", "echo ALIVE$((1+1))"], **k)
             check(f"{n}: PWD without a slash does not hang", b"ALIVE2" in o)
             o = session(p, ["cd linked"], **k)

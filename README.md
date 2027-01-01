@@ -1,6 +1,6 @@
 # Small, safe shell profiles
 
-Four short profiles for Alpine, FreeBSD and OpenBSD with a "powerline" prompt.
+Five short profiles for Linux, FreeBSD and OpenBSD with a "powerline" prompt.
 A replacement for Oh My Bash and similar frameworks: no downloads, no plugins, no
 updates, and no external command run by the prompt. Short enough to read before
 you use them, and you should.
@@ -10,6 +10,7 @@ you use them, and you should.
 | File in `profiles/` | For | Save as |
 |---|---|---|
 | `alpine-profile.sh` | Alpine, bash or busybox ash, users and root | `~/.profile` |
+| `linux-bashrc.sh` | Debian, Gentoo and other Linux, bash, users and root | `~/.bashrc` |
 | `freebsd-bashrc.sh` | FreeBSD, bash, users and root | `~/.bashrc` |
 | `fw-bashrc.sh` | OpenBSD firewalls, bash users, no Git code | `~/.bashrc` |
 | `fw-root-profile.sh` | OpenBSD firewalls, root, ksh, no Git code | `/root/.profile` |
@@ -30,6 +31,8 @@ into the new one first. Example for `~/.bashrc`, with the new file saved as
 
 - bash reads `.bashrc` at login only if `.bash_profile` or `.profile` loads it:
   `[ -f ~/.bashrc ] && . ~/.bashrc`
+- The file replaces the one from your distro. It does not load `bash-completion`:
+  its Git completion runs `git`, also inside repositories you do not trust.
 - On Alpine, end `~/.bashrc` with `[ -f ~/.profile ] && . ~/.profile` instead. The
   two files must never load each other. Do not replace `/bin/sh`.
 - OpenBSD root: first `ksh -n FILE && echo OK`, then try it with `ENV=FILE ksh`.
@@ -64,8 +67,9 @@ If you clone repositories you do not fully trust, also set this (Git 2.38 or new
 
 This runs real sessions with hostile folder, branch and host names: bash
 everywhere, ash on Alpine, and ksh if `oksh` (portable OpenBSD ksh) is in `PATH`.
-The tests run on Linux. On FreeBSD and OpenBSD the files run on real machines, but
-the test suite has not been run there.
+The tests run on Linux. `linux-bashrc.sh` was also tried by hand on Debian and
+Gentoo, as a normal user and as root. On FreeBSD and OpenBSD the files run on
+real machines, but the test suite has not been run there.
 
 An AI reviewer checked an earlier version of the Alpine file. Its findings are
 fixed, but there has been no security review by a person. Reports are welcome.
