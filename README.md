@@ -17,7 +17,7 @@ branch, and leaves out the rest.
 - **Careful with what it shows.** The prompt runs no external commands, never calls
   `git`, and filters hostile folder, branch and host names.
 
-    time > user@host > folder [git icon + branch] > $
+    time > user@host > folder [git icon + branch] > [exit code] $
 
 | File in `profiles/` | For | Save as |
 |---|---|---|
@@ -29,6 +29,8 @@ branch, and leaves out the rest.
 
 - The colours come from the hostname and the first IPv4 address, so each machine
   looks different without any settings. Only root gets the dark red.
+- The exit code of the last command is shown in red, only if it is not 0. On a
+  physical console it reads `rc=1`.
 - Physical consoles get a plain prompt. The arrows need a Powerline or Nerd font.
 
 ## Installing
@@ -61,6 +63,7 @@ There is no configuration file, because the profile is the configuration:
 | Aliases | add them below the `Interactive shells only` block (root on OpenBSD: at the end) |
 | Exports that scripts need too | add them above that block |
 | Prompt | `_prompt_head` and `_prompt_end`, or `PS1` in the firewall files |
+| Exit code | `_prompt_bad` (its colour or label) |
 | Colours | the list of numbers in `split("20 21 24 ...")` |
 | Editor | the `nano` lines near the top |
 
@@ -101,6 +104,9 @@ everywhere, ash on Alpine, and ksh if `oksh` (portable OpenBSD ksh) is in `PATH`
 The tests run on Linux. `linux-bashrc.sh` was also tried by hand on Debian and
 Gentoo, as a normal user and as root. On FreeBSD and OpenBSD the files run on
 real machines, but the test suite has not been run there.
+
+The exit code in the prompt is newer: so far it has passed the tests, `oksh` included,
+and is in use on Alpine only.
 
 An AI reviewer checked an earlier version of the Alpine file. Its findings are
 fixed, but there has been no security review by a person. Reports are welcome.

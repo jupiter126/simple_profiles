@@ -171,6 +171,20 @@ try:
             o = session(p, ["false"], PROMPT_COMMAND="echo HOOK$?")
             check(f"{n}: existing PROMPT_COMMAND is kept", b"HOOK1" in o)
 
+    # The exit code of the last command is shown, only if it is not 0
+    for n, p, k in RUNS:
+        bad = "sh -c 'exit 42'"
+        for what, cmds, want, term in (
+                ("is shown", [bad], "> 42 $", "xterm-256color"),
+                ("is replaced by the next one", [bad, "false"], "> 1 $", "xterm-256color"),
+                ("goes away after a success", [bad, "true"], "> $", "xterm-256color"),
+                ("does not stick to a saved PS1", [bad, "S=$PS1", bad, "PS1=$S", "true"], "> $", "xterm-256color"),
+                ("is shown on a console", [bad], " rc=42 $", "vt220"),
+                ("goes away on a console", [bad, "true"], "~ $", "vt220")):
+            o = prompt(session(p, cmds, TERM=term, **k))
+            check(f"{n}: exit code {what}", o.endswith(want)
+                  and ("42" in want or "42" not in o), o)
+
     if any(r[1] == LINUX for r in RUNS):    # some distros make it a list
         o = session(LINUX, ["PROMPT_COMMAND=('echo ONE$?' 'echo TWO')", f". {LINUX}", "false"])
         check("linux-bashrc: PROMPT_COMMAND as a list is kept", b"ONE1" in o and b"TWO" in o, o[-200:])

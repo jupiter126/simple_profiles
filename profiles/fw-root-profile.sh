@@ -1,6 +1,6 @@
 # $OpenBSD: dot.profile,v 1.10 2023/11/16 16:03:51 millert Exp $
 #
-# sh/ksh initialization for root on firewalls, v0.2 - no bash needed.
+# sh/ksh initialization for root on firewalls, v0.3 - no bash needed.
 # Local changes: editor and prompt. Same look as fw-bashrc.sh, host in red.
 
 PATH=/sbin:/usr/sbin:/bin:/usr/bin:/usr/X11R6/bin:/usr/local/sbin:/usr/local/bin
@@ -35,6 +35,11 @@ case "$-" in
 		esac
 	}
 
+	# Exit code $1 of the last command, only if it was not 0
+	_prompt_status() {
+		[ "$1" = 0 ] || print -rn -- "$_prompt_bad$1$_prompt_ok"
+	}
+
 	case "$TERM" in
 	xterm*|*256color*|screen*|tmux*)
 		# Folder colour: hash of the first local IPv4 address, or of the
@@ -53,14 +58,18 @@ case "$-" in
 		# Time | user@host (red) | folder (IP colour)
 		PS1='\[\e[38;5;231;48;5;238m\] \A \[\e[38;5;238;48;5;160m\]'$_a'\['$_b
 		PS1=$PS1'\e[38;5;231;48;5;160m\] \u@'${_host%%.*}' \[\e[38;5;160;48;5;'$_c'm\]'$_a'\['$_b
-		PS1=$PS1'\e[38;5;231;48;5;'$_c'm\] $(_prompt_folder) \[\e[0;38;5;'$_c'm\]'$_a'\['$_b'\e[0m\] \$ '
+		PS1=$PS1'\e[38;5;231;48;5;'$_c'm\] $(_prompt_folder) \[\e[0;38;5;'$_c'm\]'$_a'\['$_b'\e[0m\] $(_prompt_status $?)\$ '
+		_prompt_bad='\[\e[1;38;5;196m\]'      # exit code in red
+		_prompt_ok='\[\e[0m\] '
 
 		printf '\033]0;%s\007' "$_host"
 		unset _ip _c _a _b
 		;;
 	*)
 		# Physical console: plain text
-		PS1='\u@'${_host%%.*}':$(_prompt_folder) \$ '
+		PS1='\u@'${_host%%.*}':$(_prompt_folder) $(_prompt_status $?)\$ '
+		_prompt_bad='rc='
+		_prompt_ok=' '
 		;;
 	esac
 	unset _host

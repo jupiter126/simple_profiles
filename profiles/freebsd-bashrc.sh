@@ -1,4 +1,4 @@
-# ~/.bashrc for FreeBSD v0.3 (bash only). Complete file, replaces the old one.
+# ~/.bashrc for FreeBSD v0.4 (bash only). Complete file, replaces the old one.
 # Same look on every machine: colours come from the hostname and IP.
 # No framework, no downloads, no external command run by the prompt.
 # Git is never executed: the branch name is read as text from .git/HEAD.
@@ -84,6 +84,12 @@ _prompt_build() {
     _prompt_mid="$_prompt_mid$_prompt_icon $_prompt_ref "
 }
 
+# Exit code $1 of the last command, into _prompt_err. Empty if it was 0.
+_prompt_status() {
+    _prompt_err=
+    [ "$1" = 0 ] || _prompt_err=$_prompt_bad$1$_prompt_ok
+}
+
 # First line of file $1 into _prompt_line, 512 characters at most.
 # Regular files only: a named pipe would hang the shell.
 _prompt_read() {
@@ -126,14 +132,18 @@ case "${TERM:-dumb}" in
         _prompt_head='\[\e[38;5;231;48;5;238m\] \A \[\e[38;5;238;48;5;'$_p_c'm\]'$_p_a
         _prompt_head=$_prompt_head'\[\e[38;5;231;48;5;'$_p_c'm\] \u@'$_p_short' \[\e[38;5;'$_p_c';48;5;'$_p_i'm\]'$_p_a
         _prompt_head=$_prompt_head'\[\e[38;5;231;48;5;'$_p_i'm\] '
-        _prompt_end='\[\e[0;38;5;'$_p_i'm\]'$_p_a'\[\e[0m\] \$ '
+        _prompt_end='\[\e[0;38;5;'$_p_i'm\]'$_p_a'\[\e[0m\] '
+        _prompt_bad='\[\e[1;38;5;196m\]'      # exit code in red
+        _prompt_ok='\[\e[0m\] '
         printf '\033]0;%s\007' "$_p_host"
         ;;
     *)
         # Physical console: plain text
         _prompt_icon=git:
         _prompt_head='\u@'$_p_short' '
-        _prompt_end='\$ '
+        _prompt_end=
+        _prompt_bad='rc='
+        _prompt_ok=' '
         ;;
 esac
 
@@ -147,11 +157,12 @@ _prompt_hook() {
     case "$PS1" in
         *"$_prompt_head"*)
             _prompt_build
-            PS1=${PS1%%"$_prompt_head"*}$_prompt_head$_prompt_mid$_prompt_end ;;
+            _prompt_status "$_prompt_rc"
+            PS1=${PS1%%"$_prompt_head"*}$_prompt_head$_prompt_mid$_prompt_end$_prompt_err'\$ ' ;;
     esac
     return "$_prompt_rc"
 }
-PS1=$_prompt_head$_prompt_end
+PS1=$_prompt_head$_prompt_end'\$ '
 
 # Add our hook once; existing hooks are kept
 case "${PROMPT_COMMAND:-}" in

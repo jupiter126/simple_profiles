@@ -1,4 +1,4 @@
-# ~/.bashrc for firewalls v0.2 (bash only). Same file on every machine:
+# ~/.bashrc for firewalls v0.3 (bash only). Same file on every machine:
 # colours are worked out from the hostname and IP.
 # No framework, no downloads, no command run by the prompt.
 
@@ -81,21 +81,33 @@ case "${TERM:-dumb}" in
     xterm*|*256color*|screen*|tmux*)
         # Time | user@host (host colour) | folder (IP colour)
         PS1='\[\e[38;5;231;48;5;238m\] \A \[\e[38;5;238;48;5;'"$_p_colour"'m\]\[\e[38;5;231;48;5;'"$_p_colour"'m\] \u@'"$_p_short"' \[\e[38;5;'"$_p_colour"';48;5;'"$_p_ip_colour"'m\]\[\e[38;5;231;48;5;'"$_p_ip_colour"'m\] \w \[\e[0;38;5;'"$_p_ip_colour"'m\]\[\e[0m\] \$ '
+        _prompt_bad='\[\e[1;38;5;196m\]'      # exit code in red
+        _prompt_ok='\[\e[0m\] '
         printf '\033]0;%s\007' "$_p_host"
         ;;
     *)
         # Physical console: plain text
         PS1='\u@'"$_p_short"' \w \$ '
+        _prompt_bad='rc='
+        _prompt_ok=' '
         ;;
 esac
 
 # Before each prompt: hide folder names holding control characters. bash filters
 # most of them itself, but not all (byte 0x9b can start an escape code).
+# Then show the exit code of the last command before the $, if it was not 0.
 _prompt_hook() {
     local rc=$?         # keep $? intact for other hooks
     case "$PWD" in
         *[![:print:]]*) PS1=${PS1/'\w'/'[unsafe name]'} ;;
         *)              PS1=${PS1/'[unsafe name]'/'\w'} ;;
+    esac
+    case "$PS1" in      # take the previous code out
+        *"$_prompt_bad"*'\$ ') PS1=${PS1%"$_prompt_bad"*}'\$ ' ;;
+    esac
+    case "$rc:$PS1" in
+        0:*)     ;;
+        *'\$ ')  PS1=${PS1%'\$ '}$_prompt_bad$rc$_prompt_ok'\$ ' ;;
     esac
     return "$rc"
 }
