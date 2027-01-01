@@ -1,4 +1,4 @@
-# Alpine shell profile v0.4: bash and busybox ash, for users and root.
+# Alpine shell profile v0.5: bash and busybox ash, for users and root.
 # Same look on every machine: colours come from the hostname and IP.
 # No framework, no downloads, no external command run by the prompt.
 # Git is never executed: the branch name is read as text from .git/HEAD.
@@ -179,6 +179,12 @@ if [ -n "${BASH_VERSION:-}" ]; then
     bind 'set completion-ignore-case on'
     bind 'set completion-map-case on'
     bind 'set show-all-if-ambiguous on'
+
+    # Up/down: only lines starting with what you typed. Terminals send either code.
+    bind '"\e[A": history-search-backward'
+    bind '"\eOA": history-search-backward'
+    bind '"\e[B": history-search-forward'
+    bind '"\eOB": history-search-forward'
 
 elif [ -n "${BB_ASH_VERSION:-}" ]; then
     # ash has no hook, but it runs $(...) in PS1. This text is fixed, and ash

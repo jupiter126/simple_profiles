@@ -199,6 +199,19 @@ try:
         session(p, ["echo hi", "exit"], HISTFILE=h)
         check(f"{n}: 3000-line history survives", sum(1 for _ in open(h)) >= 3000)
 
+    # Arrow up/down only go through the lines that start with what was typed
+    for n, p, k in RUNS:
+        if k:
+            continue    # bash only
+        first = ["echo X$((40+1))", "echo X$((40+2))", "echo other"]
+        for what, keys, want in (("up", "echo X\x1b[A", b"X42"), ("up, up", "echo X\x1b[A\x1b[A", b"X41"),
+                                 ("up, up, down", "echo X\x1b[A\x1b[A\x1b[B", b"X42"),
+                                 ("up, other code", "echo X\x1bOA", b"X42"),
+                                 ("up, up, down, other code", "echo X\x1bOA\x1bOA\x1bOB", b"X42"),
+                                 ("up on an empty line", "\x1b[A", b"other")):
+            o = session(p, first + [keys])      # printed once before, once by the recalled line
+            check(f"{n}: history by prefix: {what}", len(re.findall(rb"[\r\n]" + want + rb"\r\n", o)) == 2, o[-300:])
+
     # 7. OpenBSD ksh: inside $( ) a case pattern needs "(x)", never bare "x)"
     for p in (FWROOT,):
         src = open(p, encoding="utf8").read()

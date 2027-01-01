@@ -1,4 +1,4 @@
-# ~/.bashrc for FreeBSD v0.4 (bash only). Complete file, replaces the old one.
+# ~/.bashrc for FreeBSD v0.5 (bash only). Complete file, replaces the old one.
 # Same look on every machine: colours come from the hostname and IP.
 # No framework, no downloads, no external command run by the prompt.
 # Git is never executed: the branch name is read as text from .git/HEAD.
@@ -180,6 +180,12 @@ shopt -s histappend
 bind 'set completion-ignore-case on'
 bind 'set completion-map-case on'
 bind 'set show-all-if-ambiguous on'
+
+# Up/down: only lines starting with what you typed. Terminals send either code.
+bind '"\e[A": history-search-backward'
+bind '"\eOA": history-search-backward'
+bind '"\e[B": history-search-forward'
+bind '"\eOB": history-search-forward'
 
 unset -f _p_colour_for
 unset _p_uid _p_host _p_short _p_ip _p_c _p_i _p_a

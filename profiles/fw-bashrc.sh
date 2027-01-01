@@ -1,4 +1,4 @@
-# ~/.bashrc for firewalls v0.3 (bash only). Same file on every machine:
+# ~/.bashrc for firewalls v0.4 (bash only). Same file on every machine:
 # colours are worked out from the hostname and IP.
 # No framework, no downloads, no command run by the prompt.
 
@@ -123,3 +123,9 @@ unset _p_os _p_host _p_short _p_colour _p_ip _p_ip_colour
 bind 'set completion-ignore-case on'
 bind 'set completion-map-case on'
 bind 'set show-all-if-ambiguous on'
+
+# Up/down: only lines starting with what you typed. Terminals send either code.
+bind '"\e[A": history-search-backward'
+bind '"\eOA": history-search-backward'
+bind '"\e[B": history-search-forward'
+bind '"\eOB": history-search-forward'

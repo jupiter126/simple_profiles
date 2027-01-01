@@ -31,6 +31,8 @@ branch, and leaves out the rest.
   looks different without any settings. Only root gets the dark red.
 - The exit code of the last command is shown in red, only if it is not 0. On a
   physical console it reads `rc=1`.
+- In bash, arrow up/down only go through the history lines that start with what you
+  typed: type `ssh`, then up. On an empty line they go through everything.
 - Physical consoles get a plain prompt. The arrows need a Powerline or Nerd font.
 
 ## Installing
@@ -105,8 +107,8 @@ The tests run on Linux. `linux-bashrc.sh` was also tried by hand on Debian and
 Gentoo, as a normal user and as root. On FreeBSD and OpenBSD the files run on
 real machines, but the test suite has not been run there.
 
-The exit code in the prompt is newer: so far it has passed the tests, `oksh` included,
-and is in use on Alpine only.
+The exit code in the prompt and the history search with the arrows are newer: they
+pass the tests, but so far they are in use on Alpine only.
 
 An AI reviewer checked an earlier version of the Alpine file. Its findings are
 fixed, but there has been no security review by a person. Reports are welcome.
